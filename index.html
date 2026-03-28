@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>跳舞的线饭制网</title>
+    <style>
+        /* 全局字体与基础样式 */
+        @font-face {
+            font-family: 'DreamFont';
+            src: url('https://xiaoye6661234.github.io/fo/dream.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'DreamFont', "Microsoft YaHei", system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        body {
+            background-color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background-image 0.5s ease-in-out;
+            background-repeat: no-repeat;
+        }
+        /* ========== 主题核心样式 - 自动适配电脑/手机 ========== */
+        /* 经典主题（默认） */
+        body.theme-classic {
+            background-color: #ffffff;
+            background-image: none;
+        }
+        /* 油画主题 */
+        body.theme-oil {
+            background-color: #ffffff;
+            background-image: url('https://xiaoye6661234.github.io/sucai/youhua.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        /* 水墨主题 */
+        body.theme-ink {
+            background-color: #ffffff;
+            background-image: url('https://xiaoye6661234.github.io/sucai/shuimo.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        /* 手机端背景自动适配 */
+        @media (max-width: 767px) {
+            body.theme-oil {
+                background-image: url('https://xiaoye6661234.github.io/sucai/youhua1.png');
+            }
+            body.theme-ink {
+                background-image: url('https://xiaoye6661234.github.io/sucai/shuimo1.png');
+            }
+        }
+        a {
+            text-decoration: none;
+        }
+        /* ========== 顶部通栏标题 ========== */
+        .top-header {
+            width: 100%;
+            height: 70px;
+            background-color: #bbbbbb;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+        .menu-toggle {
+            font-size: 1.8rem;
+            color: #000;
+            cursor: pointer;
+            display: none;
+        }
+        .site-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #000000;
+            letter-spacing: 1px;
+            margin-left: 10px;
+        }
+        .header-right {
+            flex: 1;
+        }
+        /* ========== 内容容器（侧边栏+主内容） ========== */
+        .content-wrapper {
+            display: flex;
+            flex: 1;
+            width: 100%;
+        }
+        /* ========== 电脑端侧边栏 ========== */
+        .sidebar {
+            width: 220px;
+            background-color: #ffffff;
+            box-shadow: 3px 0 15px rgba(0, 0, 0, 0.12);
+            padding: 20px 15px;
+            position: fixed;
+            top: 70px;
+            left: 0;
+            height: calc(100vh - 70px);
+            display: flex;
+            flex-direction: column;
+            z-index: 998;
+            transition: transform 0.3s ease;
+        }
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow-y: auto;
+            flex: 1;
+            padding-right: 5px;
+        }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            color: #000000;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            transition: all 0.2s ease;
+        }
+        .nav-item.active {
+            color: #007AFF;
+            background-color: #f0f7ff;
+        }
+        .nav-icon {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+        }
+        /* ========== 主内容区域 ========== */
+        .main-content {
+            margin-left: 220px;
+            width: calc(100% - 220px);
+            padding: 30px 25px;
+            flex: 1;
+        }
+        .page-content {
+            display: none;
+        }
+        .page-content.active {
+            display: block;
+        }
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #000;
+            margin-bottom: 25px;
+        }
+        .title-wrapper {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .site-main-title {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #1a1a1a;
+            text-align: center;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+            border-bottom: 2px solid #eaeef2;
+            display: inline-block;
+            padding-bottom: 12px;
+        }
+        .title-wrapper h3 {
+            color: #333;
+            font-weight: normal;
+            margin-bottom: 8px;
+        }
+        /* ========== 卡片容器与基础卡片样式 ========== */
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin-bottom: 35px;
+            align-items: start;
+        }
+        @media (min-width: 768px) {
+            .card-container {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 30px;
+            }
+        }
+        .card {
+            display: flex;
+            flex-direction: column;
+            border-radius: 6px;
+            overflow: hidden;
+            text-decoration: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+        .card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+        }
+        .card-img-wrap {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+        }
+        .card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .card-name {
+            background-color: rgba(85, 85, 85, 0.85);
+            color: #ffffff;
+            padding: 12px 15px;
+            font-size: 1.2rem;
+        }
+        /* 下载卡片底部按钮容器 */
+        .card-btn-wrap {
+            padding: 15px;
+            background-color: #f8f9fa;
+            display: flex;
+            justify-content: center;
+            flex-grow: 1;
+            align-items: center;
+        }
+        .download-btn {
+            padding: 8px 20px;
+            background-color: #007AFF;
+            color: #fff;
+            border-radius: 4px;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        .download-btn:hover {
+            background-color: #0066cc;
+        }
+        /* 首页公告大卡牌（占2个普通卡片宽度） */
+        .notice-card {
+            grid-column: span 2;
+            background-color: #f0f7ff;
+            border: 1px solid #e1e8ed;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+            margin-bottom: 30px;
+        }
+        @media (min-width: 768px) {
+            .notice-card {
+                grid-column: span 3;
+            }
+        }
+        .notice-card h2 {
+            color: #007AFF;
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e1e8ed;
+        }
+        .notice-content {
+            color: #333;
+            font-size: 1.1rem;
+            line-height: 1.8;
+        }
+        /* ========== 主题页面专属样式 ========== */
+        .theme-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .theme-card {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .theme-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+        }
+        .theme-card.active {
+            border: 3px solid #007AFF;
+        }
+        .theme-card.active::after {
+            content: '✓';
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            width: 36px;
+            height: 36px;
+            background: #007AFF;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+        .theme-preview {
+            width: 100%;
+            height: 160px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            object-fit: cover;
+            border: 1px solid #eee;
+        }
+        .theme-name {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #333;
+        }
+        /* 极小设备微调 */
+        @media (max-width: 480px) {
+            .card-container {
+                gap: 18px;
+            }
+            .card-name {
+                font-size: 1rem;
+                padding: 10px 12px;
+            }
+            .site-main-title {
+                font-size: 1.6rem;
+            }
+            .mobile-nav-item span {
+                font-size: 0.75rem;
+            }
+            .mobile-nav-icon {
+                width: 22px;
+                height: 22px;
+            }
+            .notice-card {
+                padding: 18px;
+            }
+            .notice-card h2 {
+                font-size: 1.5rem;
+            }
+            .notice-content {
+                font-size: 1rem;
+            }
+            .theme-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                padding: 10px;
+            }
+        }
+        /* ========== 手机端适配 ========== */
+        @media (max-width: 767px) {
+            .top-header {
+                height: 65px;
+                padding: 0 15px;
+            }
+            .menu-toggle {
+                display: block;
+            }
+            .site-title {
+                font-size: 1.5rem;
+            }
+            /* 侧边栏手机端默认隐藏，点击汉堡展开 */
+            .sidebar {
+                transform: translateX(-100%);
+                width: 75%;
+                max-width: 280px;
+            }
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+                padding: 20px 15px;
+                padding-bottom: 80px;
+            }
+            .site-main-title {
+                font-size: 1.8rem;
+                margin-bottom: 10px;
+            }
+            .page-title {
+                font-size: 1.5rem;
+                margin-bottom: 20px;
+            }
+        }
+        /* ========== 手机端底部导航栏 ========== */
+        .mobile-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 70px;
+            background-color: #ffffff;
+            box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.1);
+            z-index: 999;
+            align-items: center;
+            justify-content: space-around;
+        }
+        @media (max-width: 767px) {
+            .mobile-nav {
+                display: flex;
+            }
+        }
+        .mobile-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            height: 100%;
+            color: #000000;
+            transition: all 0.2s ease;
+        }
+        .mobile-nav-item.active {
+            color: #007AFF;
+        }
+        .mobile-nav-icon {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+            margin-bottom: 4px;
+        }
+        .mobile-nav-item span {
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body class="theme-classic">
+    <!-- 顶部通栏 -->
+    <header class="top-header">
+        <div class="menu-toggle" id="menuToggle">☰</div>
+        <h1 class="site-title">跳舞的线饭制网</h1>
+        <div class="header-right"></div>
+    </header>
+    <div class="content-wrapper">
+        <!-- 左侧侧边栏导航 - 新增主题入口 -->
+        <aside class="sidebar" id="sidebar">
+            <nav class="sidebar-nav">
+                <a href="#home" class="nav-item active" data-page="home" data-name="home">
+                    <img src="https://xiaoye6661234.github.io/fo/home1.png" class="nav-icon" alt="首页">
+                    <span>首页</span>
+                </a>
+                <a href="#game" class="nav-item" data-page="game" data-name="game">
+                    <img src="https://xiaoye6661234.github.io/fo/game.png" class="nav-icon" alt="游戏">
+                    <span>游戏</span>
+                </a>
+                <a href="#download" class="nav-item" data-page="download" data-name="download">
+                    <img src="https://xiaoye6661234.github.io/fo/download.png" class="nav-icon" alt="下载">
+                    <span>下载</span>
+                </a>
+               
+                <a href="#maker" class="nav-item" data-page="maker" data-name="maker">
+                    <img src="https://xiaoye6661234.github.io/fo/maker.png" class="nav-icon" alt="开发者">
+                    <span>开发者</span>
+                   
+                </a>
+                  <a href="#theme" class="nav-item" data-page="theme" data-name="dress">
+                    <img src="https://xiaoye6661234.github.io/sucai/dress.png" class="nav-icon" alt="主题">
+                    <span>主题</span>
+                </a>
+                <a href="#teach" class="nav-item" data-page="teach" data-name="teach">
+                    <img src="https://xiaoye6661234.github.io/fo/teach.png" class="nav-icon" alt="教程">
+                    <span>教程</span>
+                </a>
+                <a href="#join" class="nav-item" data-page="join" data-name="join">
+                    <img src="https://xiaoye6661234.github.io/fo/join.png" class="nav-icon" alt="加入我们">
+                    <span>加入我们</span>
+                </a>
+                <a href="#feedback" class="nav-item" data-page="feedback" data-name="feedback">
+                    <img src="https://xiaoye6661234.github.io/fo/feedback.png" class="nav-icon" alt="反馈">
+                    <span>反馈</span>
+                </a>
+             
+            </nav>
+        </aside>
+        <!-- 主内容区域 -->
+        <main class="main-content">
+            <!-- 首页内容 -->
+            <section class="page-content active" id="home-page">
+                <div class="title-wrapper">
+                    <div class="site-main-title">跳舞的线饭制网</div>
+                    <h3>Dancing Line Fanmade Website</h3>
+                  
+                </div>
+                <!-- 公告大卡牌，可自行编辑notice-content内的内容 -->
+                <div class="card-container">
+                    <div class="notice-card">
+                        <h2>公告</h2>
+                        <div class="notice-content">
+                           中文版：<br>
+                            1. 经过好久的代码重构和编写，现在跳舞的线饭制网终于迎来全面大更新，我们模仿了DLRS同人群官网，但是我们加以改造，并且融入了我们的想法与立场<br>
+                            2. 现在全局使用了跳舞的线官方字体，带给你媲美原版的体验！<br>
+                            3. 所有游戏关卡卡片已迁移至【游戏】页面，并且为每个合集单独开发了相应的网站，我们还接入了下载功能，点击即可下载体验部分关卡，欢迎前往体验<br>
+                            4. 后续将持续更新饭制关卡与开发资源，敬请关注！<br>
+                            5.本网站属于非营业性的同人网站，每次编辑都充满了我们开发者的心血与努力，非常感谢支持我们的全体成员<br>
+                            6.新增主题功能，现在在侧边栏即可找到，里面会不定时更新新的主题，每次重大节假日会随机更新1～3个专属主题！<br>
+                            7.欢迎上架你们的合集到此网站！<br><br>
+                            English Edition:<br>
+                            1.After extensive code refactoring and development, the Dancing Line Fanmade Website is finally rolling out its full major update. We took inspiration from the official DLRS fan community website, reworked it, and integrated our own ideas and core vision.<br>
+                            2.The official Dancing Line typeface is now applied across the entire site, delivering an experience on par with the original game!<br>
+3.All in-game level cards have been relocated to the [Games] page, with a dedicated standalone site developed for each level collection. We have also added a download feature: simply click to download and play select levels, and we welcome you to give it a try!<br>
+4.We will continue to roll out ongoing updates for fanmade levels and development resources. Stay tuned for more!<br>
+5.This is a non-commercial fan-run website. Every revision is crafted with the immense dedication and hard work of our development team, and we would like to extend our sincerest gratitude to all of our supporters.<br>
+6.A brand-new theme feature has been added, now accessible via the sidebar. New themes will be added on an irregular basis, and 1 to 3 exclusive themes will be released randomly for every major holiday!<br>
+7.You are more than welcome to submit and host your own level collections on this website!
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- 游戏页内容 -->
+            <section class="page-content" id="game-page">
+                <div class="title-wrapper">
+                    <div class="site-main-title">饭制关卡合集</div>
+                    <h3>Fanmade Level Collection</h3>
+                </div>
+                 <h2 class="page-title">精选</h2>
+                 <h4>优质&原创占比高或玩法丰富的合集会优先展示</h4><br><h5>当前仅供参考</h5>
+                 <br>
+                <div class="card-container">
+                    <a href="Guideline.html" class="card" target="_blank">
+                        <div class="card-img-wrap">
+                            <img src="https://xiaoye6661234.github.io/fo/guide1.png" alt="饭制关卡预览" class="card-img">
+                        </div>
+                        <div class="card-name">Guideline 引导线</div>
+                    </a>
+                    <a href="NOYALC.html" class="card" target="_blank">
+                        <div class="card-img-wrap">
+                            <img src="https://xiaoye6661234.github.io/fo/noy4.png" alt="关卡预览" class="card-img">
+                        </div>
+                        <div class="card-name">NOYALC</div>
+                    </a>
+                    <a href="BarbecueNight.html" class="card" target="_blank">
+                        <div class="card-img-wrap">
+                            <img src="https://xiaoye6661234.github.io/fo/bn.png" alt="关卡预览" class="card-img">
+                        </div>
+                        <div class="card-name">驍烤之燁</div>
+                    </a>
+                
+                  
+                    <a href="42Line.html" class="card" target="_blank">
+                        <div class="card-img-wrap">
+                            <img src="https://xiaoye6661234.github.io/fo/42.png" alt="饭制关卡预览" class="card-img">
+                        </div>
+                        <div class="card-name">42Line</div>
+                    </a>
+                    <a href="MazeLine.html" class="card" target="_blank">
+                        <div class="card-img-wrap">
+                            <img src="https://xiaoye6661234.github.io/fo/maze2.png" alt="关卡预览" class="card-img">
+                        </div>
+                        <div class="card-name">MazeLine</div>
+                    </a>
+                    <a href="TimeLine.html" class="card" target="_blank">
+                        <div class="card-img-wrap">
+                            <img src="https://xiaoye6661234.github.io/fo/time1.png" alt="关卡预览" class="card-img">
+                        </div>
+                        <div class="card-name">TimeLine</div>
+                    </a>
+                       <a href="GlowTrace.html" class="card" target="_blank">
+                        <div class="card-img-wrap">
+                            <img src="https://xiaoye6661234.github.io/sucai/glowtrace.png" alt="关卡预览" class="card-img">
+                        </div>
+                        <div class="card-name">GlowTrace</div>
+                    </a>
+                    <a href="EtherealLine.html" class="card" target="_blank">
+                        <div class="card-img-wrap">
+                            <img src="https://xiaoye6661234.github.io/fo/eth.png" alt="关卡预览" class="card-img">
+                        </div>
+                        <div class="card-name">EtherealLine</div>
+                    </a>
+                      <a href="StarRealm.html" class="card" target="_blank">
+                        <div class="card-img-wrap">
+                            <img src="https://xiaoye6661234.github.io/fo/sr.png" alt="关卡预览" class="card-img">
+                        </div>
+                        <div class="card-name">Star Realm</div>
+                    </a>
+                         <a href="EarosLine.html" class="card" target="_blank">
+                        <div class="card-img-wrap">
+                            <img src="https://xiaoye6661234.github.io/fo/earos1.png" alt="关卡预览" class="card-img">
+                        </div>
+                        <div class="card-name">Earos Line</div>
+                    </a>
+                    <a href="CuangYou.html" class="card" target="_blank">
+                        <div class="card-img-wrap">
+                            <img src="https://xiaoye6661234.github.io/fo/made.png" alt="关卡预览" class="card-img">
+                        </div>
+                        <div class="card-name">创游之线</div>
+                    </a>
+                    <a href="PaintRealm.html" class="card" target="_blank">
+                        <div class="card-img-wrap">
+                            <img src="https://xiaoye6661234.github.io/fo/paint.png" alt="关卡预览" class="card-img">
+                        </div>
+                        <div class="card-name">Paint Realm</div>
+                    </a>
+                    <a href="Tainan.html" class="card" target="_blank">
+                        <div class="card-img-wrap">
+                            <img src="https://xiaoye6661234.github.io/fo/tainan.png" alt="关卡预览" class="card-img">
+                        </div>
+                        <div class="card-name">太难Line</div>
+                    </a>
+                    <a href="KunLine.html" class="card" target="_blank">
+                        <div class="card-img-wrap">
+                            <img src="https://xiaoye6661234.github.io/fo/kun.png" alt="关卡预览" class="card-img">
+                        </div>
+                        <div class="card-name">KunLine</div>
+                    </a>
+                    <a href="Cube-ALC.html" class="card" target="_blank">
+                        <div class="card-img-wrap">
+                            <img src="https://xiaoye6661234.github.io/fo/cube.png" alt="关卡预览" class="card-img">
+                        </div>
+                        <div class="card-name">Cube-ALC</div>
+                    </a>
+                   
+                    <a href="MazeLine1.0.html" class="card" target="_blank">
+                        <div class="card-img-wrap">
+                            <img src="https://xiaoye6661234.github.io/fo/maze1.png" alt="关卡预览" class="card-img">
+                        </div>
+                        <div class="card-name">MazeLine1.0</div>
+                    </a>
+                 
+                </div>
+            </section>
+            <!-- 下载页内容 -->
+            <section class="page-content" id="download-page">
+                  <div class="title-wrapper">
+                    <div class="site-main-title">资源下载</div>
+                    <h3>Download Resources</h3>
+                </div> <h2 class="page-title">游戏引擎/软件</h2>
+                 <h4>电脑用户推荐Unity，手机用户推荐Arphros</h4>
+                 <br>
+                <div class="card-container">
+                    <a href="https://www.unity.com" class="card" target="_blank">
+                        <div class="card-img-wrap">
+                            <img src="https://xiaoye6661234.github.io/sucai/Unity.png" alt="开发工具包" class="card-img">
+                        </div>
+                        <div class="card-name">Unity引擎</div>
+                      
+                        
+                    </a>
+                    <a href="https://arphros.kjn.in.th/download" class="card" target="_blank">
+                        <div class="card-img-wrap">
+                            <img src="https://xiaoye6661234.github.io/sucai/Arphros.png" alt="关卡编辑器" class="card-img">
+                        </div>
+                        <div class="card-name">Arphros</div>
+                        
+                       
+                    
+                        
+                    </a>
+                </div>
+                <h2 class="page-title">模型资源库</h2>
+                 <h4>请问未经允许随便转发！请加群下载</h4>
+                 <br>
+                <div class="card-container">
+                    <a href="https://qun.qq.com/universal-share/share?ac=1&authKey=w%2BaN6zYPwP1FC7plZXu%2BIbTN6y7eQQ5kY7AwO2NL5rGbumThjmhO%2BfstfWztoKL0&busi_data=eyJncm91cENvZGUiOiIxMDcyNDExNTE5IiwidG9rZW4iOiJKUDZDTVdGQnoxRWhoZm02S2NXdzVyNkh0UjVWTGdDQ1o5TGRZY3VWbVVSbGRGWC9qTi9tMXJsaVcyUENuejVlIiwidWluIjoiMTc4NzkxMjQ1NSJ9&data=9kjmcUT4zyO60jIfTpPDOCDuEs_1VmdLzJbkMRneXqqdxEv3R8hP-vsJLUbQaDGUUXLRE1LZeZVZlgrtYgocmA&svctype=4&tempid=h5_group_info" class="card" target="_blank">
+                        <div class="card-img-wrap">
+                            <img src="https://xiaoye6661234.github.io/fo/model1.png" alt="基础模型" class="card-img">
+                        </div>
+                        <div class="card-name">lnchestn分享的模型<br>QQ群号：1072411519</div>
+                    <a href="" class="card" target="_blank">
+                        <div class="card-img-wrap">
+                            <img src="https://xiaoye6661234.github.io/fo/model.png" alt="特效模型" class="card-img">
+                        </div>
+                        <div class="card-name">Arphros精选模型<br>QQ群号：1039368783</div>
+                      
+                   
+                   
+                    
+                        
+                    </a>
+                </div>
+            </section>
+            <!-- 开发者页 -->
+            <section class="page-content" id="maker-page">
+                  <div class="title-wrapper">
+                    <div class="site-main-title">开发者必备资源</div>
+                    <h3>Essential Resources for Developers</h3>
+                       </div> <h2 class="page-title">游戏引擎/软件</h2>
+                 <h4>电脑用户推荐Unity，手机用户推荐Arphros</h4>
+                 <br>
+                <div class="card-container">
+                    <a href="https://www.unity.com" class="card" target="_blank">
+                        <div class="card-img-wrap">
+                            <img src="https://xiaoye6661234.github.io/sucai/Unity.png" alt="开发工具包" class="card-img">
+                        </div>
+                        <div class="card-name">Unity引擎</div>
+                      
+                        
+                    </a>
+                    <a href="https://arphros.kjn.in.th/download" class="card" target="_blank">
+                        <div class="card-img-wrap">
+                            <img src="https://xiaoye6661234.github.io/sucai/Arphros.png" alt="关卡编辑器" class="card-img">
+                        </div>
+                        <div class="card-name">Arphros</div>
+                        
+                       
+                    
+                        
+                    </a>
+                
+                </div>
+                 <h2 class="page-title">开发者守则及应用上架</h2>
+                
+                 <br>
+          
+                      <div class="card-container">
+                    <a href="https://dlfmweb.github.io/about/" class="card" target="_blank">
+                        <div class="card-img-wrap">
+                            <img src="https://xiaoye6661234.github.io/sucai/Rule.png" alt="开发工具包" class="card-img">
+                        </div>
+                        <div class="card-name">开发者守则</div>
+                      
+                        
+                    </a>
+                    <a href="https://docs.qq.com/form/page/DR1VyTVZKZUt5eXpR" class="card" target="_blank">
+                        <div class="card-img-wrap">
+                            <img src="https://xiaoye6661234.github.io/sucai/update.png" alt="关卡编辑器" class="card-img">
+                        </div>
+                        <div class="card-name">申请表</div>
+                    </a>
+                         <a href="mailto:dlfmweb@163.com" class="card" target="_blank">
+                        <div class="card-img-wrap">
+                            <img src="https://xiaoye6661234.github.io/sucai/update.png" alt="关卡编辑器" class="card-img">
+                        </div>
+                        <div class="card-name">邮箱</div></a>
+                </div>
+            </section>
+            <!-- 教程页 -->
+            <section class="page-content" id="teach-page">
+                <div class="title-wrapper">
+                    <div class="site-main-title">制作教程</div>
+                    <h3>Creation Tutorials</h3><br>
+                    
+                    <div class="card-container">
+                    <a href="https://b23.tv/Wh8ku84" class="card" target="_blank">
+                        <div class="card-img-wrap">
+                            <img src="https://xiaoye6661234.github.io/sucai/teachvideo.png" alt="基础模型" class="card-img">
+                        </div>
+                        <div class="card-name">蓝焰TheBlueFire</div>
+                    <a href="https://b23.tv/Us148KI" class="card" target="_blank">
+                        <div class="card-img-wrap">
+                            <img src="https://xiaoye6661234.github.io/sucai/teachvideo3.png" alt="特效模型" class="card-img">
+                        </div>
+                        <div class="card-name">Sry-ABYSS</div>
+                      
+                   
+                    <a href="https://b23.tv/pG5TSV9" class="card" target="_blank">
+                        <div class="card-img-wrap">
+                            <img src="https://xiaoye6661234.github.io/sucai/teachvideo2.png" alt="角色模型" class="card-img">
+                        </div>
+                        <div class="card-name">幻影の刄</div>
+                     <a href="https://b23.tv/8vJOW5o" class="card" target="_blank">
+                        <div class="card-img-wrap">
+                            <img src="https://xiaoye6661234.github.io/sucai/teachvideo1.png" alt="角色模型" class="card-img">
+                        </div>
+                        <div class="card-name">RS轮胎</div>
+                        
+                    </a>
+                </div>
+            </section>
+            <!-- 加入我们页 -->
+            <section class="page-content" id="join-page">
+                 <div class="title-wrapper">
+                    <div class="site-main-title">加入我们</div>
+                    <h3>Join Us</h3><br>
+                         <div class="card-container">
+                    <a href="https://qm.qq.com/q/MvcP1CBt2U" class="card" target="_blank">
+                        <div class="card-img-wrap">
+                            <img src="https://xiaoye6661234.github.io/fo/logo.png" alt="开发工具包" class="card-img">
+                        </div>
+                        <div class="card-name">官方交流群</div>
+                      
+                        
+                    </a>
+                    <a href="https://qun.qq.com/universal-share/share?ac=1&authKey=X%2F3L8IFjTEytmDwtvsRQ8epM59XyqWftjxnAKDJAxDglPguog6Jt2cSf0FLJQeeQ&busi_data=eyJncm91cENvZGUiOiI3MDYyOTIyNjMiLCJ0b2tlbiI6IlZVbEpZQ1NxbWI1R29tRU42WjNYU1RxbGhpTE9HNGl2Uk9VUTJRMnhxdWtjN2pzOTAwYmNxWDQwSjV4anFqTGkiLCJ1aW4iOiIxNzg3OTEyNDU1In0%3D&data=GlHoPLQsyAav4NjwClBN55l1jwxarn4FTYo83NFiO7RdPDitNCfH7u29oj4DfBFU8ekpeoAnkExGJf6smcI6YQ&svctype=4&tempid=h5_group_info" class="card" target="_blank">
+                        <div class="card-img-wrap">
+                            <img src="https://xiaoye6661234.github.io/fo/bn.png" alt="关卡编辑器" class="card-img">
+                        </div>
+                        <div class="card-name">官方交流群2号</div>
+                        
+                       
+                    
+                        
+                    </a>
+                </div>
+                
+                
+           
+            </section>
+            <!-- 反馈页 -->
+            <section class="page-content" id="feedback-page">
+                 <div class="title-wrapper">
+                    <div class="site-main-title">问题反馈</div>
+                    <h3>Bugs Feedback</h3><br>
+                <div class="card-container">
+                    <a href="mailto:dlfmweb@163.com" class="card" target="_blank">
+                        <div class="card-img-wrap">
+                            <img src="https://xiaoye6661234.github.io/sucai/Bug.png" alt="邮箱反馈" class="card-img">
+                        </div>
+                        <div class="card-name">官方反馈邮箱</div>
+                       
+                    </a>
+                </div>
+            </section>
+            <!-- 新增主题页面 -->
+            <section class="page-content" id="theme-page">
+                <div class="title-wrapper">
+                    <div class="site-main-title">主题设置</div>
+                    <h3>Theme Settings</h3>
+                </div>
+                <div class="theme-container">
+                    <div class="theme-card active" data-theme="classic">
+                        <img src="https://xiaoye6661234.github.io/fo/logo.png" alt="经典主题" class="theme-preview">
+                        <div class="theme-name">经典</div>
+                    </div>
+                    <div class="theme-card" data-theme="oil">
+                        <img src="https://xiaoye6661234.github.io/sucai/youhua.png" alt="油画主题" class="theme-preview">
+                        <div class="theme-name">油画</div>
+                    </div>
+                    <div class="theme-card" data-theme="ink">
+                        <img src="https://xiaoye6661234.github.io/sucai/shuimo.png" alt="水墨主题" class="theme-preview">
+                        <div class="theme-name">水墨</div>
+                    </div>
+                    
+                </div>
+            </section>
+        </main>
+    </div>
+    <!-- 手机端底部导航 -->
+    <footer class="mobile-nav" id="mobileNav">
+        <a href="#home" class="mobile-nav-item active" data-page="home" data-name="home">
+            <img src="https://xiaoye6661234.github.io/fo/home1.png" class="mobile-nav-icon" alt="首页">
+            <span>首页</span>
+        </a>
+           
+        <a href="#game" class="mobile-nav-item" data-page="game" data-name="game">
+            <img src="https://xiaoye6661234.github.io/fo/game.png" class="mobile-nav-icon" alt="游戏">
+            <span>游戏</span>
+        </a>
+   
+        <a href="#maker" class="mobile-nav-item" data-page="maker" data-name="maker">
+            <img src="https://xiaoye6661234.github.io/fo/maker.png" class="mobile-nav-icon" alt="开发者">
+            <span>开发者</span>
+        </a>
+          
+        <a href="#join" class="mobile-nav-item" data-page="join" data-name="join">
+            <img src="https://xiaoye6661234.github.io/fo/join.png" class="mobile-nav-icon" alt="加入我们">
+            <span>加入我们</span>
+        </a>
+    </footer>
+    <script>
+        // 获取所有元素
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.getElementById('sidebar');
+        const navItems = document.querySelectorAll('.nav-item, .mobile-nav-item');
+        const pageContents = document.querySelectorAll('.page-content');
+        const themeCards = document.querySelectorAll('.theme-card');
+        // 素材基础地址
+        const baseIconUrl = 'https://xiaoye6661234.github.io/fo/';
+        const sucaiUrl = 'https://xiaoye6661234.github.io/sucai/';
+
+        // ========== 主题核心功能 ==========
+        // 初始化主题：读取本地存储
+        function initTheme() {
+            const savedTheme = localStorage.getItem('dlfmTheme') || 'classic';
+            applyTheme(savedTheme);
+        }
+
+        // 应用主题
+        function applyTheme(themeName) {
+            // 移除所有主题class
+            document.body.classList.remove('theme-classic', 'theme-oil', 'theme-ink');
+            // 添加当前主题class
+            document.body.classList.add(`theme-${themeName}`);
+            // 更新主题卡片选中状态
+            themeCards.forEach(card => {
+                card.classList.remove('active');
+                if (card.getAttribute('data-theme') === themeName) {
+                    card.classList.add('active');
+                }
+            });
+            // 保存到本地存储
+            localStorage.setItem('dlfmTheme', themeName);
+        }
+
+        // 主题卡片点击事件
+        themeCards.forEach(card => {
+            card.addEventListener('click', () => {
+                const targetTheme = card.getAttribute('data-theme');
+                applyTheme(targetTheme);
+            });
+        });
+
+        // ========== 原有导航功能 ==========
+        // 汉堡菜单点击事件（手机端展开/收起侧边栏）
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('show');
+        });
+
+        // 点击侧边栏外区域关闭手机端侧边栏
+        document.addEventListener('click', (e) => {
+            if (!sidebar.contains(e.target) && !menuToggle.contains(e.target)) {
+                sidebar.classList.remove('show');
+            }
+        });
+
+        // 导航项点击事件：激活样式+图标切换+页面切换
+        navItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetPage = item.getAttribute('data-page');
+                const itemName = item.getAttribute('data-name');
+                // 1. 移除所有导航项的active类，重置为默认图标
+                navItems.forEach(nav => {
+                    const name = nav.getAttribute('data-name');
+                    nav.classList.remove('active');
+                    const icon = nav.querySelector('img');
+                    // 主题图标用sucai地址，其他用fo地址
+                    const baseUrl = name === 'dress' ? sucaiUrl : baseIconUrl;
+                    icon.src = `${baseUrl}${name}.png`;
+                });
+                // 2. 给当前点击的导航项添加active类，切换为点亮图标
+                const activeNavs = document.querySelectorAll(`[data-page="${targetPage}"]`);
+                activeNavs.forEach(nav => {
+                    nav.classList.add('active');
+                    const icon = nav.querySelector('img');
+                    const name = nav.getAttribute('data-name');
+                    const baseUrl = name === 'dress' ? sucaiUrl : baseIconUrl;
+                    icon.src = `${baseUrl}${name}1.png`;
+                });
+                // 3. 切换对应页面内容显示
+                pageContents.forEach(page => {
+                    page.classList.remove('active');
+                });
+                document.getElementById(`${targetPage}-page`).classList.add('active');
+                // 4. 手机端点击导航后自动收起侧边栏
+                sidebar.classList.remove('show');
+                // 5. 平滑滚动到页面顶部
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+
+        // 页面加载时初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+        });
+    </script>
+</body>
+</html>
